@@ -1,0 +1,17 @@
+# Default owners for everything in the repo
+*       @lvonguyen
+
+# Infrastructure and CI/CD
+/.github/       @lvonguyen
+/terraform/     @lvonguyen
+/deploy/        @lvonguyen
+Dockerfile      @lvonguyen
+
+# Documentation
+*.md            @lvonguyen
+/docs/          @lvonguyen
+
+# Security-sensitive files
+*.pem           @lvonguyen
+*.key           @lvonguyen
+.env*           @lvonguyen

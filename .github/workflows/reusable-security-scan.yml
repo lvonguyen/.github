@@ -1,0 +1,67 @@
+# Reusable Security Scan Workflow
+# Usage:
+#   jobs:
+#     security:
+#       uses: lvonguyen/.github/.github/workflows/reusable-security-scan.yml@main
+
+name: Security Scan
+
+on:
+  workflow_call:
+    inputs:
+      scan-type:
+        description: 'Type of scan (all, sast, secrets, dependencies)'
+        required: false
+        default: 'all'
+        type: string
+
+jobs:
+  trivy:
+    name: Trivy Scan
+    runs-on: ubuntu-latest
+    if: ${{ inputs.scan-type == 'all' || inputs.scan-type == 'dependencies' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  semgrep:
+    name: Semgrep SAST
+    runs-on: ubuntu-latest
+    if: ${{ inputs.scan-type == 'all' || inputs.scan-type == 'sast' }}
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Semgrep
+        run: semgrep ci --config auto
+        env:
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+
+  gitleaks:
+    name: Secret Scanning
+    runs-on: ubuntu-latest
+    if: ${{ inputs.scan-type == 'all' || inputs.scan-type == 'secrets' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
