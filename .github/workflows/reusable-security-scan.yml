@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ inputs.scan-type == 'all' || inputs.scan-type == 'dependencies' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@master
@@ -45,7 +45,7 @@ jobs:
     container:
       image: semgrep/semgrep
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Run Semgrep
         run: semgrep ci --config auto
@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ inputs.scan-type == 'all' || inputs.scan-type == 'secrets' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
